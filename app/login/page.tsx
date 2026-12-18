@@ -2,10 +2,10 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 export default function LoginPage() {
- const supabase=createClient();
  const [mode,setMode]=useState<"login"|"signup">("login");
  const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[name,setName]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
  async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");
+  const supabase=createClient();
   const result=mode==="login"
    ? await supabase.auth.signInWithPassword({email,password})
    : await supabase.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin+"/auth/callback"}});
