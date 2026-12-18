@@ -1,9 +1,8 @@
 "use client";
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 export default function LoginPage() {
- const supabase=createClient(), params=useSearchParams();
+ const supabase=createClient();
  const [mode,setMode]=useState<"login"|"signup">("login");
  const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[name,setName]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
  async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");
@@ -13,7 +12,7 @@ export default function LoginPage() {
   setBusy(false);
   if(result.error){setMessage(result.error.message);return;}
   setMessage(mode==="signup"?"Check your email to confirm your account. New accounts start as customers; studio-owner access is approved by PULSE admins.":"Signed in. Opening your workspace…");
-  if(mode==="login") location.href=params.get("next")||"/workspace";
+  if(mode==="login") { const next=new URLSearchParams(location.search).get("next"); location.href=next||"/workspace"; }
  }
  return <main className="min-h-screen bg-[#f6f7f2] grid place-items-center p-5"><form onSubmit={submit} className="w-full max-w-md rounded-3xl bg-white p-8 shadow-sm"><a href="/" className="text-3xl font-black tracking-tight">PULSE<span className="text-lime-500">.</span></a><h1 className="mt-8 text-2xl font-black">{mode==="login"?"Welcome back":"Create your account"}</h1><p className="mt-2 text-sm text-black/50">Sign in to access your personal PULSE workspace.</p>
  {mode==="signup"&&<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Full name" className="mt-6 w-full rounded-xl border p-3"/>}
